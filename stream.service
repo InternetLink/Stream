@@ -1,0 +1,14 @@
+[Unit]
+Description=Stream - SNI/HTTP Transparent Proxy
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/stream -c /etc/stream/stream.json
+WorkingDirectory=/etc/stream
+Restart=always
+RestartSec=3
+LimitNOFILE=65535
+
+[Install]
+WantedBy=multi-user.target
