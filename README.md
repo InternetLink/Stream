@@ -66,6 +66,7 @@ Create `stream.json`:
 ```json
 {
   "api": {
+    "enabled": true,
     "listen": ":8888",
     "secret": ["your-secret-token"]
   },

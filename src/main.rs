@@ -82,25 +82,27 @@ async fn main() -> Result<()> {
     }
 
     // 启动管理 API
-    let api_listen = config::normalize_addr(&cfg.api.listen);
-    let app_state = Arc::new(api::AppState {
-        config: cfg,
-        whitelist: Arc::clone(&whitelist),
-        start_time: Instant::now(),
-        config_path: cli.config,
-        active_connections: Arc::clone(&active_connections),
-    });
+    if cfg.api.enabled {
+        let api_listen = config::normalize_addr(&cfg.api.listen);
+        let app_state = Arc::new(api::AppState {
+            config: cfg,
+            whitelist: Arc::clone(&whitelist),
+            start_time: Instant::now(),
+            config_path: cli.config,
+            active_connections: Arc::clone(&active_connections),
+        });
 
-    let router = api::create_router(app_state);
+        let router = api::create_router(app_state);
 
-    // 限制请求体大小为 1MB（防内存溢出）
-    let router = router.layer(axum::extract::DefaultBodyLimit::max(1024 * 1024));
+        // 限制请求体大小为 1MB（防内存溢出）
+        let router = router.layer(axum::extract::DefaultBodyLimit::max(1024 * 1024));
 
-    tokio::spawn(async move {
-        let listener = tokio::net::TcpListener::bind(&api_listen).await.unwrap();
-        info!(addr = %api_listen, "API server listening");
-        axum::serve(listener, router).await.unwrap();
-    });
+        tokio::spawn(async move {
+            let listener = tokio::net::TcpListener::bind(&api_listen).await.unwrap();
+            info!(addr = %api_listen, "API server listening");
+            axum::serve(listener, router).await.unwrap();
+        });
+    }
 
     // 运行时统计
     let conn_counter = Arc::clone(&active_connections);

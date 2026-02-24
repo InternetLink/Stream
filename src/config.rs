@@ -25,6 +25,9 @@ pub struct Config {
 
 #[derive(Debug, Deserialize, Default)]
 pub struct ApiConfig {
+    #[serde(default)]
+    pub enabled: bool,
+
     #[serde(default = "default_api_listen")]
     pub listen: String,
 
