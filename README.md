@@ -113,7 +113,7 @@ curl -H "Authorization: Bearer your-secret-token" http://127.0.0.1:8888/api/stat
 ```
 ```json
 {
-  "version": "v4.0.0",
+  "version": "v4.0.1",
   "uptime_secs": 3600,
   "active_connections": 42,
   "whitelist_count": 3

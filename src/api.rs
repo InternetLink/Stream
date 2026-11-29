@@ -94,7 +94,7 @@ async fn status_handler(
 
     let wl = state.whitelist.read().await;
     let resp = StatusResponse {
-        version: "v4.0.0",
+        version: "v4.0.1",
         uptime_secs: state.start_time.elapsed().as_secs(),
         active_connections: state.active_connections.load(std::sync::atomic::Ordering::Relaxed),
         whitelist_count: wl.count(),

@@ -15,7 +15,7 @@ use tokio::sync::RwLock;
 use tracing::{info, error};
 use tracing_subscriber::EnvFilter;
 
-const VERSION: &str = "v4.0.0";
+const VERSION: &str = "v4.0.1";
 
 #[derive(Parser)]
 #[command(name = "stream", version = VERSION, about = "High-performance IPv4 SNI/HTTP transparent proxy")]
