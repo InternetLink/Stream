@@ -37,6 +37,9 @@ async fn main() -> Result<()> {
 
     info!("Stream {}", VERSION);
 
+    #[cfg(target_os = "linux")]
+    raise_nofile_limit();
+
     // 创建共享状态
     let idle_timeout = Duration::from_secs(cfg.timeouts.idle);
     let connect_timeout = Duration::from_secs(cfg.timeouts.connect);
@@ -122,6 +125,25 @@ async fn main() -> Result<()> {
     info!("Shutting down...");
 
     Ok(())
+}
+
+/// 将 RLIMIT_NOFILE 软限制提升到硬限制（Go 运行时会自动做，Rust 不会）。
+/// 软限制常见默认值为 1024，而每个 splice 连接占 6 个 fd
+#[cfg(target_os = "linux")]
+fn raise_nofile_limit() {
+    let mut rl = libc::rlimit { rlim_cur: 0, rlim_max: 0 };
+    unsafe {
+        if libc::getrlimit(libc::RLIMIT_NOFILE, &mut rl) != 0 {
+            return;
+        }
+        if rl.rlim_cur < rl.rlim_max {
+            let raised = libc::rlimit { rlim_cur: rl.rlim_max, rlim_max: rl.rlim_max };
+            if libc::setrlimit(libc::RLIMIT_NOFILE, &raised) == 0 {
+                rl.rlim_cur = rl.rlim_max;
+            }
+        }
+    }
+    info!(soft = rl.rlim_cur, hard = rl.rlim_max, "open files limit");
 }
 
 fn init_logging(log_cfg: &config::LogConfig) {

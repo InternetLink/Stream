@@ -55,6 +55,7 @@ impl TlsProxy {
                         }
                         Err(e) => {
                             warn!(error = %e, "TLS accept error");
+                            super::accept_backoff(&e).await;
                         }
                     }
                 }

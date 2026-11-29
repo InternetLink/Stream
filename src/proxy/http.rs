@@ -55,6 +55,7 @@ impl HttpProxy {
                         }
                         Err(e) => {
                             warn!(error = %e, "HTTP accept error");
+                            super::accept_backoff(&e).await;
                         }
                     }
                 }
