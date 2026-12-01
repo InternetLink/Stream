@@ -1,6 +1,6 @@
 [package]
 name = "stream"
-version = "4.0.1"
+version = "4.1.0"
 edition = "2021"
 description = "High-performance IPv4 SNI/HTTP transparent proxy"
 

@@ -687,7 +687,7 @@ dependencies = [
 
 [[package]]
 name = "stream"
-version = "4.0.1"
+version = "4.1.0"
 dependencies = [
  "anyhow",
  "axum",
