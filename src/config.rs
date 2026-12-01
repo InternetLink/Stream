@@ -21,6 +21,18 @@ pub struct Config {
 
     #[serde(default)]
     pub timeouts: TimeoutConfig,
+
+    #[serde(default)]
+    pub limits: LimitsConfig,
+
+    /// 是否允许连接内网/回环/链路本地等私有目标地址（默认禁止，防 SSRF）
+    #[serde(default)]
+    pub allow_private_targets: bool,
+
+    /// 始终禁止连接的目标（CIDR 或单个 IP），不受 allow_private_targets 影响。
+    /// 用于 1:1 NAT 后的本机公网 IP 等无法通过本机探测识别的地址
+    #[serde(default)]
+    pub deny_targets: Vec<String>,
 }
 
 #[derive(Debug, Deserialize, Default)]
@@ -71,6 +83,13 @@ impl Default for TimeoutConfig {
     }
 }
 
+#[derive(Debug, Deserialize, Default)]
+pub struct LimitsConfig {
+    /// 最大并发连接数，0 = 自动（Linux 下按 RLIMIT_NOFILE / 8，其他平台 4096）
+    #[serde(default)]
+    pub max_connections: u64,
+}
+
 fn default_api_listen() -> String { ":8888".into() }
 fn default_log_level() -> String { "info".into() }
 fn default_connect_timeout() -> u64 { 30 }
@@ -117,5 +136,18 @@ mod tests {
         let cfg: Config = serde_json::from_str(json).unwrap();
         assert_eq!(cfg.timeouts.connect, 30);
         assert_eq!(cfg.timeouts.idle, 300);
+        assert_eq!(cfg.limits.max_connections, 0);
+        assert!(!cfg.allow_private_targets);
+        assert!(cfg.deny_targets.is_empty());
+    }
+
+    #[test]
+    fn test_new_fields() {
+        let json = r#"{ "limits": { "max_connections": 500 }, "allow_private_targets": true,
+                        "deny_targets": ["203.0.113.7", "198.51.100.0/24"] }"#;
+        let cfg: Config = serde_json::from_str(json).unwrap();
+        assert_eq!(cfg.limits.max_connections, 500);
+        assert!(cfg.allow_private_targets);
+        assert_eq!(cfg.deny_targets, vec!["203.0.113.7", "198.51.100.0/24"]);
     }
 }
